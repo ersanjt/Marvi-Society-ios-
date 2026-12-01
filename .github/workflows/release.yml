@@ -42,6 +42,8 @@ jobs:
         with:
           body_path: release-notes.md
           generate_release_notes: true
+    needs:
+      - engineering-preflight
 
   verify-tag:
     name: Verify tagged commit
@@ -65,3 +67,11 @@ jobs:
         run: |
           bash infra/supabase/scripts/combine-migrations.sh
           test -f infra/supabase/ALL_MIGRATIONS_COMBINED.sql
+  engineering-preflight:
+    name: Pre-deployment engineering checks
+    if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/engineering-gates.yml
+    with:
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
