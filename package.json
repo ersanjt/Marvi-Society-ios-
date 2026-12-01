@@ -42,5 +42,8 @@
     "selfhost:schema": "bash scripts/selfhost/apply-schema.sh",
     "selfhost:dump": "bash scripts/selfhost/dump-supabase.sh",
     "selfhost:test": "bash scripts/selfhost/test-local.sh"
+  },
+  "overrides": {
+    "postcss": "8.5.23"
   }
 }
